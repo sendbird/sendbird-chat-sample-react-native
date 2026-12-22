@@ -13,6 +13,25 @@ Sendbird React Native sample using [Sendbird SDK](https://github.com/sendbird/se
 
 > **Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
 
+## Set up your Sendbird application
+
+Replace the value of `APP_ID` in `App.tsx` with your Sendbird application ID.
+To get the ID of your Sendbird application, sign in to your dashboard, select the application, go to **Settings > Application > General**, and then check the **Application ID**.
+
+### Allow the sample to connect
+New Sendbird applications block the following by default. Turn on what you need in a **test application**.
+
+In the [Sendbird Dashboard](https://dashboard.sendbird.com), select your application, go to **Settings > Application > Security**, and change:
+
+1. **Access token permission**: select **Read & Write** to log in with only a user ID. You don't need this if you enter an access token.
+2. **Access control list**: turn on **Allow retrieving user list**, so the sample can show users to invite.
+
+Select **Save** in each section.
+
+A user who has been issued a token always needs it, so to log in without a token, use a user ID that has none.
+
+> **Warning**: With these settings, anyone who has your application ID can log in as any user who has no token, and can list your users. Don't use them in production. Select **Deny login**, turn off **Allow retrieving user list**, and authenticate users with a token.
+
 ## Run the sample
 
 1. Install required packages
