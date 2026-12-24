@@ -1,7 +1,7 @@
 import {useRootContext} from '../contexts/RootContext';
-import {ActivityIndicator, Image, Platform, ScrollView, StyleSheet, View} from 'react-native';
-import {Button, Text, TextInput, useUIKitTheme} from '@sendbird/uikit-react-native-foundation';
-import React, {useEffect, useState} from 'react';
+import {Image, Platform, ScrollView, StyleSheet, View} from 'react-native';
+import {Button, Text, TextInput, useAlert, useUIKitTheme} from '@sendbird/uikit-react-native-foundation';
+import React, {useEffect, useRef, useState} from 'react';
 import {isCacheRestrictedError} from '../libs/utils';
 import {logger} from '../libs/logger';
 import {authHandler} from '../libs/auth';
@@ -11,42 +11,57 @@ import messaging from '@react-native-firebase/messaging';
 const ConnectScreen = () => {
   const {sdk, setUser} = useRootContext();
   const {colors} = useUIKitTheme();
+  const {alert} = useAlert();
 
-  const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
   const [state, setState] = useState({
     id: 'ReactNative-' + Platform.OS,
     nickname: 'ReactNative-' + Platform.OS,
     accessToken: '',
   });
+  const isEdited = useRef(false);
+
+  const onChange = (values: Partial<typeof state>) => {
+    isEdited.current = true;
+    setState(prev => ({...prev, ...values}));
+  };
 
   // Connect manually with the given user information
   const onPressConnect = async () => {
-    await connect(state.id, state.nickname, state.accessToken);
+    const userId = state.id.trim();
+    const accessToken = state.accessToken.trim();
+    if (!userId || !accessToken) {
+      alert({title: 'Cannot connect', message: 'Enter a user ID and an access token.'});
+      return;
+    }
+    await connect(userId, state.nickname, accessToken);
   };
 
-  // Connect automatically if there is a stored user
+  // Fill in the user who connected last. The access token isn't stored, so enter it each time the app starts.
   useEffect(() => {
     authHandler.getStoredUser().then(user => {
-      if (user) {
-        connect(user.userId, user.nickname);
-      } else {
-        setLoading(false);
+      if (user && !isEdited.current) {
+        setState(prev => ({...prev, id: user.userId, nickname: user.nickname}));
       }
     });
   }, []);
 
-  const connect = async (userId: string, nickname: string, token?: string) => {
+  const connect = async (userId: string, nickname: string, accessToken: string) => {
     logger.log('try connect');
     try {
       setConnecting(true);
-      const user = await sdk.connect(userId, token);
+      const user = await sdk.connect(userId, accessToken);
       setUser(user);
       logger.log('connected');
 
       const postConnect: Array<PromiseLike<void>> = [];
-      postConnect.push(authHandler.storeUser(user));
-      postConnect.push(sdk.updateCurrentUserInfo({nickname}).then(setUser));
+      postConnect.push(authHandler.storeUser({userId, nickname}));
+      postConnect.push(
+        sdk.updateCurrentUserInfo({nickname}).then(updatedUser => {
+          // Ignore the response if this login has already ended.
+          setUser(current => (current === user ? updatedUser : current));
+        }),
+      );
       postConnect.push(
         permissionHandler.requestPermissions().then(async ({notification}) => {
           if (notification) {
@@ -90,14 +105,14 @@ const ConnectScreen = () => {
         } else {
           setUser(sdk.currentUser);
           logger.log('connected with offline mode');
+          return;
         }
       }
+      alert({title: 'Cannot connect', message: e instanceof Error ? e.message : 'Please try again.'});
     } finally {
       setConnecting(false);
     }
   };
-
-  if (loading) return <ActivityIndicator style={StyleSheet.absoluteFill} />;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -109,23 +124,21 @@ const ConnectScreen = () => {
       <Text caption3 color={colors.onBackground02}>
         {'User ID'}
       </Text>
-      <TextInput placeholder={'Required'} value={state.id} onChangeText={id => setState(prev => ({...prev, id}))} style={styles.input} />
+      <TextInput placeholder={'Required'} value={state.id} onChangeText={id => onChange({id})} style={styles.input} />
       <Text caption3 color={colors.onBackground02}>
         {'Nickname'}
       </Text>
-      <TextInput
-        placeholder={'Optional'}
-        value={state.nickname}
-        onChangeText={nickname => setState(prev => ({...prev, nickname}))}
-        style={styles.input}
-      />
+      <TextInput placeholder={'Optional'} value={state.nickname} onChangeText={nickname => onChange({nickname})} style={styles.input} />
       <Text caption3 color={colors.onBackground02}>
         {'Access token'}
       </Text>
       <TextInput
-        placeholder={'Optional'}
+        placeholder={'Required'}
         value={state.accessToken}
-        onChangeText={accessToken => setState(prev => ({...prev, accessToken}))}
+        onChangeText={accessToken => onChange({accessToken})}
+        secureTextEntry
+        autoCapitalize={'none'}
+        autoCorrect={false}
         style={styles.input}
       />
       <Button onPress={onPressConnect} disabled={connecting}>

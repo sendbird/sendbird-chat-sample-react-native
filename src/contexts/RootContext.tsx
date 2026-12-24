@@ -11,7 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export interface RootContextData {
   sdk: SendbirdChat & ModuleNamespaces<[GroupChannelModule, OpenChannelModule]>;
   user: User | null;
-  setUser: (user: User | null) => void;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
 }
 
 type Props = React.PropsWithChildren<{

@@ -17,7 +17,7 @@ import {notificationHandler} from './src/libs/notifications';
 import {permissionHandler} from './src/libs/permissions';
 
 const Stack = createNativeStackNavigator();
-const APP_ID = '9DA1B1F4-0BE6-4DA8-82C5-2E81DAB56F23';
+const APP_ID = 'YOUR_APP_ID';
 
 const Navigations = ({scheme}: {scheme?: 'light' | 'dark' | null}) => {
   const {user} = useRootContext();
