@@ -1,13 +1,13 @@
-import {User} from '@sendbird/chat';
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {Avatar, Icon, Text} from '@sendbird/uikit-react-native-foundation';
+import {TestUser} from '../libs/testUsers';
 
 type Props = {
-  user: User;
+  user: TestUser;
   selected: boolean;
   me: boolean;
-  onPress: (user: User) => void;
+  onPress: (user: TestUser) => void;
 };
 
 const UserCell = ({user, selected, me, onPress}: Props) => {

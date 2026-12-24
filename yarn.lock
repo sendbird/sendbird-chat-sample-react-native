@@ -1813,10 +1813,10 @@
   dependencies:
     nanoid "^3.1.23"
 
-"@sendbird/chat@^4.9.14":
-  version "4.9.14"
-  resolved "https://registry.yarnpkg.com/@sendbird/chat/-/chat-4.9.14.tgz#bf6b7b322c4a757b86f56e06646eed680c713bf7"
-  integrity sha512-EBYmO6R0GJuj3eLjVLFQ3s+4I6rqIBSp42KxcCUmGGmU+TICIvzewwvlJk0v2dL56Pfx4NJskU6jaF5D1lLSpw==
+"@sendbird/chat@^4.22.20":
+  version "4.22.20"
+  resolved "https://registry.yarnpkg.com/@sendbird/chat/-/chat-4.22.20.tgz#627d3917b9d1a346e241979602fe956913728c6d"
+  integrity sha512-4DVBkA3oAMnr1M4rNK6PEZQe+uJMXxj0Zi8+8R1f4XRJLWT4owTXYo8ZRgRJpWpzaMxoPDM1EQ1ZCSUm5BRBig==
 
 "@sendbird/uikit-react-native-foundation@^3.1.1":
   version "3.1.1"

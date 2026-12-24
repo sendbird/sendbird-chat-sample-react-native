@@ -8,8 +8,9 @@ interface StoredUser {
 const KEY = 'sample@user';
 
 class AuthHandler {
-  storeUser(user: StoredUser) {
-    return AsyncStorage.setItem(KEY, JSON.stringify(user));
+  // Stores only the user ID and nickname. Don't store the access token on the device.
+  storeUser({userId, nickname}: StoredUser) {
+    return AsyncStorage.setItem(KEY, JSON.stringify({userId, nickname}));
   }
 
   clearUser() {

@@ -2,19 +2,17 @@ import {FlatList, TouchableOpacity} from 'react-native';
 import React, {useEffect, useLayoutEffect, useState} from 'react';
 import {useRootContext} from '../contexts/RootContext';
 import {Text, useAlert} from '@sendbird/uikit-react-native-foundation';
-import {User} from '@sendbird/chat';
 import {Routes, useAppNavigation} from '../libs/navigation';
 import {logger} from '../libs/logger';
 import UserCell from '../components/UserCell';
+import {TEST_USERS, TestUser} from '../libs/testUsers';
 import {GroupChannel} from '@sendbird/chat/groupChannel';
 
 const GroupChannelInviteScreen = () => {
   const {sdk} = useRootContext();
   const {navigation, params} = useAppNavigation();
 
-  const [query] = useState(() => sdk.createApplicationUserListQuery());
-  const [users, setUsers] = useState<User[]>([]);
-  const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
+  const [selectedUsers, setSelectedUsers] = useState<TestUser[]>([]);
   const [channel, setChannel] = useState<GroupChannel>();
 
   useHeaderButtons(selectedUsers, channel);
@@ -26,19 +24,14 @@ const GroupChannelInviteScreen = () => {
       } else {
         const channel = await sdk.groupChannel.getChannel(params.channelUrl);
         setChannel(channel);
-
-        if (query.hasNext) {
-          const initialUsers = await query.next();
-          setUsers(initialUsers);
-        }
       }
     };
 
     initialFetch();
   }, []);
 
-  const keyExtractor = (item: User) => item.userId;
-  const onPressUserCell = (user: User) => {
+  const keyExtractor = (item: TestUser) => item.userId;
+  const onPressUserCell = (user: TestUser) => {
     setSelectedUsers(([...draft]) => {
       const index = draft.indexOf(user);
       if (index > -1) {
@@ -49,7 +42,7 @@ const GroupChannelInviteScreen = () => {
       return draft;
     });
   };
-  const renderItem = ({item}: {item: User}) => {
+  const renderItem = ({item}: {item: TestUser}) => {
     if (!channel) return null;
 
     return (
@@ -61,17 +54,11 @@ const GroupChannelInviteScreen = () => {
       />
     );
   };
-  const onLoadMoreUsers = async () => {
-    if (query.hasNext) {
-      const fetchedUsers = await query.next();
-      setUsers(prev => [...prev, ...fetchedUsers]);
-    }
-  };
 
-  return <FlatList data={users} keyExtractor={keyExtractor} renderItem={renderItem} onEndReached={onLoadMoreUsers} />;
+  return <FlatList data={TEST_USERS} keyExtractor={keyExtractor} renderItem={renderItem} />;
 };
 
-const useHeaderButtons = (selectedUsers: User[], channel?: GroupChannel) => {
+const useHeaderButtons = (selectedUsers: TestUser[], channel?: GroupChannel) => {
   const {navigation} = useAppNavigation();
   const {alert} = useAlert();
 
@@ -80,7 +67,7 @@ const useHeaderButtons = (selectedUsers: User[], channel?: GroupChannel) => {
       logger.log('GroupChannelInviteScreen:', `invite ${selectedUsers.length} users`);
 
       if (selectedUsers.length > 0 && channel) {
-        await channel.invite(selectedUsers);
+        await channel.inviteWithUserIds(selectedUsers.map(it => it.userId));
 
         navigation.navigate(Routes.GroupChannel, {channelUrl: channel.url});
       } else {
